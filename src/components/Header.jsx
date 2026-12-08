@@ -71,7 +71,7 @@ export default function Header({ isDark, onToggleTheme, onPlay }) {
       <header className="s-head">
         <div className="s-wrap">
           <a className="s-brand" href="#top" onClick={() => setMenuOpen(false)}>
-            Aldwin De Castro Jr.
+            Aldwin F De Castro Jr.
           </a>
 
           <nav className="s-nav" aria-label="Main">

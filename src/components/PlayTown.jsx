@@ -498,10 +498,12 @@ export default function PlayTown({ onExit }) {
       }
     };
 
+    // Size the drawing buffer from the canvas's real CSS size, not window.inner*,
+    // so it stays correct when mobile browser bars show or hide.
     const resize = () => {
       dpr = Math.min(2, window.devicePixelRatio || 1);
-      cv.width = window.innerWidth * dpr;
-      cv.height = window.innerHeight * dpr;
+      cv.width = Math.max(1, Math.round(cv.clientWidth * dpr));
+      cv.height = Math.max(1, Math.round(cv.clientHeight * dpr));
     };
     resize();
 
@@ -669,8 +671,8 @@ export default function PlayTown({ onExit }) {
       g.strokeRect(
         cam.x * k,
         cam.y * k,
-        (window.innerWidth / cam.z) * k,
-        (window.innerHeight / cam.z) * k,
+        (cv.clientWidth / cam.z) * k,
+        (cv.clientHeight / cam.z) * k,
       );
     };
 
@@ -790,9 +792,11 @@ export default function PlayTown({ onExit }) {
 
     const draw = (t) => {
       const car = stateRef.current.car;
-      const z = Math.min(1, Math.max(0.62, window.innerWidth / 1000));
-      const vw = window.innerWidth / z;
-      const vh = window.innerHeight / z;
+      const W = cv.clientWidth;
+      const H = cv.clientHeight;
+      const z = Math.min(1, Math.max(0.62, W / 1000));
+      const vw = W / z;
+      const vh = H / z;
       const targetX = vw >= WORLD_W ? (WORLD_W - vw) / 2 : Math.max(0, Math.min(WORLD_W - vw, car.x - vw / 2));
       const targetY = vh >= WORLD_H ? (WORLD_H - vh) / 2 : Math.max(0, Math.min(WORLD_H - vh, car.y - vh / 2));
       if (!cam.s) {
@@ -909,6 +913,7 @@ export default function PlayTown({ onExit }) {
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
     window.addEventListener('resize', resize);
+    window.addEventListener('orientationchange', resize);
     cv.addEventListener('pointerdown', onPointerDown);
     cv.addEventListener('pointermove', onPointerMove);
     cv.addEventListener('pointerup', onPointerUp);
@@ -920,6 +925,7 @@ export default function PlayTown({ onExit }) {
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
       window.removeEventListener('resize', resize);
+      window.removeEventListener('orientationchange', resize);
       cv.removeEventListener('pointerdown', onPointerDown);
       cv.removeEventListener('pointermove', onPointerMove);
       cv.removeEventListener('pointerup', onPointerUp);
@@ -935,6 +941,7 @@ export default function PlayTown({ onExit }) {
         ref={canvasRef}
         id="c"
         tabIndex={0}
+        onContextMenu={(e) => e.preventDefault()}
         aria-label="Interactive map of Aldwin's work. Drive the jeepney with arrow keys to a building to open a project."
       />
 
@@ -942,6 +949,7 @@ export default function PlayTown({ onExit }) {
         <a
           href="/"
           className="play-brand"
+          aria-label="Aldwin De Castro Jr., back to portfolio"
           onClick={(e) => {
             if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
             e.preventDefault();
@@ -951,7 +959,7 @@ export default function PlayTown({ onExit }) {
           <span className="play-logo" aria-hidden="true">
             A
           </span>
-          Aldwin De Castro Jr.
+          <span className="play-brand-name">Aldwin De Castro Jr.</span>
         </a>
 
         <nav className="play-places" aria-label="Places">
@@ -988,7 +996,13 @@ export default function PlayTown({ onExit }) {
         </div>
       </header>
 
-      <canvas ref={miniRef} className="play-mm" width={360} height={229} aria-hidden="true" />
+      <canvas
+        ref={miniRef}
+        className={`play-mm${introGone ? '' : ' hide'}`}
+        width={360}
+        height={229}
+        aria-hidden="true"
+      />
 
       <div className={`play-intro${introGone ? ' gone' : ''}`}>
         <p className="kick">Hi, I’m</p>
@@ -998,7 +1012,7 @@ export default function PlayTown({ onExit }) {
           De Castro Jr.
         </h1>
         <p className="role">Full-stack developer</p>
-        <p>
+        <p className="blurb">
           I build modern web applications that solve real problems, combining Laravel, React,
           relational databases, and AI integration.
         </p>
@@ -1037,8 +1051,22 @@ export default function PlayTown({ onExit }) {
           <div className="play-in">
             <div className="play-ph">
               <h2 id="t-background">About me</h2>
-              <button ref={closeBtnRef} className="x" type="button" onClick={closePanel}>
-                Close
+              <button
+                ref={closeBtnRef}
+                className="play-x"
+                type="button"
+                onClick={closePanel}
+                aria-label="Close"
+              >
+                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+                  <path
+                    d="M6 6l12 12M18 6L6 18"
+                    stroke="currentColor"
+                    strokeWidth="2.6"
+                    strokeLinecap="round"
+                    fill="none"
+                  />
+                </svg>
               </button>
             </div>
             <p className="play-lede">Turning ideas into real solutions.</p>
@@ -1121,8 +1149,22 @@ export default function PlayTown({ onExit }) {
           <div className="play-in">
             <div className="play-ph">
               <h2 id="t-quizforge">QuizForge</h2>
-              <button ref={closeBtnRef} className="x" type="button" onClick={closePanel}>
-                Close
+              <button
+                ref={closeBtnRef}
+                className="play-x"
+                type="button"
+                onClick={closePanel}
+                aria-label="Close"
+              >
+                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+                  <path
+                    d="M6 6l12 12M18 6L6 18"
+                    stroke="currentColor"
+                    strokeWidth="2.6"
+                    strokeLinecap="round"
+                    fill="none"
+                  />
+                </svg>
               </button>
             </div>
             <span className="play-tag">Featured project · In development</span>
@@ -1189,8 +1231,22 @@ export default function PlayTown({ onExit }) {
           <div className="play-in">
             <div className="play-ph">
               <h2 id="t-residencia">Residencia</h2>
-              <button ref={closeBtnRef} className="x" type="button" onClick={closePanel}>
-                Close
+              <button
+                ref={closeBtnRef}
+                className="play-x"
+                type="button"
+                onClick={closePanel}
+                aria-label="Close"
+              >
+                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+                  <path
+                    d="M6 6l12 12M18 6L6 18"
+                    stroke="currentColor"
+                    strokeWidth="2.6"
+                    strokeLinecap="round"
+                    fill="none"
+                  />
+                </svg>
               </button>
             </div>
             <span className="play-tag">Project #2 · Developed</span>
@@ -1239,8 +1295,22 @@ export default function PlayTown({ onExit }) {
           <div className="play-in">
             <div className="play-ph">
               <h2 id="t-tools">Technologies I work with</h2>
-              <button ref={closeBtnRef} className="x" type="button" onClick={closePanel}>
-                Close
+              <button
+                ref={closeBtnRef}
+                className="play-x"
+                type="button"
+                onClick={closePanel}
+                aria-label="Close"
+              >
+                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+                  <path
+                    d="M6 6l12 12M18 6L6 18"
+                    stroke="currentColor"
+                    strokeWidth="2.6"
+                    strokeLinecap="round"
+                    fill="none"
+                  />
+                </svg>
               </button>
             </div>
             <h3>Backend and frameworks</h3>
@@ -1270,8 +1340,22 @@ export default function PlayTown({ onExit }) {
           <div className="play-in">
             <div className="play-ph">
               <h2 id="t-mindset">How I approach development</h2>
-              <button ref={closeBtnRef} className="x" type="button" onClick={closePanel}>
-                Close
+              <button
+                ref={closeBtnRef}
+                className="play-x"
+                type="button"
+                onClick={closePanel}
+                aria-label="Close"
+              >
+                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+                  <path
+                    d="M6 6l12 12M18 6L6 18"
+                    stroke="currentColor"
+                    strokeWidth="2.6"
+                    strokeLinecap="round"
+                    fill="none"
+                  />
+                </svg>
               </button>
             </div>
             <p className="play-lede">Core engineering principles guiding every line of code I write.</p>
@@ -1323,8 +1407,22 @@ export default function PlayTown({ onExit }) {
           <div className="play-in">
             <div className="play-ph">
               <h2 id="t-contact">Get in touch</h2>
-              <button ref={closeBtnRef} className="x" type="button" onClick={closePanel}>
-                Close
+              <button
+                ref={closeBtnRef}
+                className="play-x"
+                type="button"
+                onClick={closePanel}
+                aria-label="Close"
+              >
+                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+                  <path
+                    d="M6 6l12 12M18 6L6 18"
+                    stroke="currentColor"
+                    strokeWidth="2.6"
+                    strokeLinecap="round"
+                    fill="none"
+                  />
+                </svg>
               </button>
             </div>
             <span className="play-tag">OJT and internship opportunities</span>
