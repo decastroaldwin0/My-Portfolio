@@ -80,8 +80,8 @@ export default function About() {
             and full-stack web applications.
           </p>
           <p>
-            <b>Currently focused on:</b> web development, backend development, database systems,
-            software engineering, and AI-assisted applications.
+            <b>Currently focused on:</b> frontend development, React, JavaScript, responsive web applications,
+            API integration, interactive user interfaces, and software engineering.
           </p>
         </div>
       </div>

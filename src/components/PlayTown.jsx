@@ -273,8 +273,8 @@ export default function PlayTown({ onExit }) {
       }
 
       g.fillStyle = 'rgba(255,255,255,.92)';
-      g.font = '800 104px Archivo, sans-serif';
-      g.fillText('Aldwin De Castro Jr.', 160, 730);
+      g.font = '800 88px Archivo, sans-serif';
+      g.fillText('Aldwin F. De Castro Jr.', 160, 730);
       g.font = '600 30px Archivo, sans-serif';
       g.fillText('Build. Learn. Improve. Drive up to a building to open it.', 166, 790);
 
@@ -949,7 +949,7 @@ export default function PlayTown({ onExit }) {
         <a
           href="/"
           className="play-brand"
-          aria-label="Aldwin De Castro Jr., back to portfolio"
+          aria-label="Aldwin F. De Castro Jr., back to portfolio"
           onClick={(e) => {
             if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
             e.preventDefault();
@@ -959,7 +959,7 @@ export default function PlayTown({ onExit }) {
           <span className="play-logo" aria-hidden="true">
             A
           </span>
-          <span className="play-brand-name">Aldwin De Castro Jr.</span>
+          <span className="play-brand-name">Aldwin F. De Castro Jr.</span>
         </a>
 
         <nav className="play-places" aria-label="Places">
@@ -1011,7 +1011,7 @@ export default function PlayTown({ onExit }) {
           <br />
           De Castro Jr.
         </h1>
-        <p className="role">Full-stack developer</p>
+        <p className="role">Frontend developer</p>
         <p className="blurb">
           I build modern web applications that solve real problems, combining Laravel, React,
           relational databases, and AI integration.

@@ -90,7 +90,7 @@ export default function Contact() {
 
           <div>
             <dt>Location</dt>
-            <dd>Sorsogon, Bicol Region, Philippines</dd>
+            <dd>Poctol,Bulusan,Sorsogon, Bicol Region, Philippines</dd>
           </div>
 
           <div>
