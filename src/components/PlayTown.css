@@ -8,6 +8,7 @@
   position: relative;
   width: 100%;
   height: 100svh;
+  height: 100dvh;
   overflow: hidden;
   background: #D3E2B4;
   color: var(--ink);
@@ -38,6 +39,11 @@
   display: block;
   touch-action: none;
   outline: none;
+  /* no long-press menu or text selection while driving */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .play-hud {
@@ -111,6 +117,15 @@
   gap: 0.4rem;
   overflow-x: auto;
   max-width: 100%;
+  scrollbar-width: none;
+}
+
+.play-places::-webkit-scrollbar {
+  display: none;
+}
+
+.play-places button {
+  flex: none;
 }
 
 .play-places button::before {
@@ -146,6 +161,11 @@
   border: 3px solid rgba(246, 238, 234, 0.92);
   box-shadow: 0 12px 30px -12px rgba(0, 0, 0, 0.55);
   pointer-events: none;
+  transition: opacity 0.4s;
+}
+
+.play-mm.hide {
+  opacity: 0;
 }
 
 .play-intro {
@@ -291,11 +311,14 @@
   transform: translate(-50%, -50%);
   width: min(940px, 94vw);
   max-height: 86svh;
+  max-height: 86dvh;
   overflow: auto;
+  overscroll-behavior: contain;
   background: var(--paper);
   color: var(--ink);
   border-radius: 16px;
-  padding: clamp(1.25rem, 3vw, 2.25rem);
+  --pad: clamp(1.25rem, 3vw, 2.25rem);
+  padding: 0 var(--pad) var(--pad);
   box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.6);
 }
 
@@ -309,18 +332,18 @@
 }
 
 .play-ph {
-  position: relative;
-  top: auto;
-  z-index: 1;
+  position: sticky;
+  top: 0;
+  z-index: 3;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
   background: var(--c);
   color: var(--on, #FFFFFF);
-  border-radius: 10px;
-  padding: 0.8rem 1.1rem;
-  margin: 0 0 1.5rem;
+  border-radius: 16px 16px 0 0;
+  padding: 0.75rem var(--pad);
+  margin: 0 calc(var(--pad) * -1) 1.5rem;
 }
 
 .play-ph h2 {
@@ -331,19 +354,30 @@
   color: inherit;
 }
 
-.play-ph .x {
-  background: rgba(255, 255, 255, 0.2);
-  color: inherit;
-  border: 2px solid currentColor;
-  border-radius: 999px;
-  padding: 0.45rem 1rem;
-  font: 700 0.92rem "Archivo", sans-serif;
+/* Close button lives in the sticky title bar */
+.play-x {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  padding: 0;
   cursor: pointer;
-}
-
-.play-ph .x:hover {
   background: #FFFFFF;
   color: #1A1415;
+  border: 2px solid #1A1415;
+  transition: transform 0.15s, background 0.15s, color 0.15s;
+}
+
+.play-x:hover {
+  background: #1A1415;
+  color: #FFFFFF;
+  transform: scale(1.06);
+}
+
+.play-x:active {
+  transform: scale(0.95);
 }
 
 .play-panel h3 {
@@ -472,6 +506,7 @@
   color: var(--paper);
 }
 
+/* ---------- Small screens ---------- */
 @media (max-width: 700px) {
 
   .play-duo,
@@ -484,20 +519,142 @@
     gap: 0.1rem;
   }
 
+  /* compact HUD */
+  .play-hud {
+    gap: 0.35rem;
+  }
+
+  .play-chip,
+  .play-hud button,
+  .play-hud a {
+    padding: 0.35rem 0.7rem;
+    min-height: 38px;
+    font-size: 0.82rem;
+  }
+
+  .play-brand-name {
+    display: none;
+  }
+
+  .play-hud .play-brand {
+    padding: 0.3rem;
+  }
+
   .play-places {
     order: 3;
     width: 100%;
   }
 
+  /* minimap is hidden until the intro card is gone, so it can sit in the corner */
   .play-mm {
     width: 110px;
-    bottom: max(5.5rem, env(safe-area-inset-bottom));
+    bottom: max(0.75rem, env(safe-area-inset-bottom));
+  }
+
+  /* compact intro card */
+  .play-intro {
+    right: max(1rem, env(safe-area-inset-right));
+    max-width: none;
+    padding: 1rem;
+  }
+
+  .play-intro h1 {
+    font-size: 1.7rem;
+  }
+
+  .play-intro .role {
+    margin-bottom: 0.6rem;
+  }
+
+  .play-intro .blurb {
+    display: none;
+  }
+
+  .play-intro .how {
+    margin: 0 0 0.8rem;
+  }
+
+  .play-btn {
+    padding: 0.6rem 1rem;
+    font-size: 0.92rem;
+  }
+
+  /* toast stays above the minimap */
+  .play-toast {
+    bottom: calc(max(0.75rem, env(safe-area-inset-bottom)) + 4.5rem);
+    border-radius: 18px;
+  }
+
+  /* dialogs become full-screen sheets with a sticky close bar */
+  .play-panel {
+    left: 0;
+    top: 0;
+    transform: none;
+    width: 100%;
+    height: 100svh;
+    height: 100dvh;
+    max-height: none;
+    border-radius: 0;
+    padding: 0 var(--pad) calc(1.5rem + env(safe-area-inset-bottom));
+  }
+
+  .play-panel {
+    --pad: 1rem;
+  }
+
+  .play-ph {
+    border-radius: 0;
+    padding-top: calc(0.75rem + env(safe-area-inset-top));
+    margin-bottom: 1.2rem;
+  }
+
+  .play-ph h2 {
+    font-size: 1.35rem;
+  }
+
+  .play-lede {
+    max-width: none;
+  }
+}
+
+/* short landscape phones */
+@media (max-height: 480px) and (orientation: landscape) {
+  .play-intro {
+    max-width: min(420px, 60vw);
+    padding: 0.8rem 1rem;
+  }
+
+  .play-intro .blurb,
+  .play-intro .kick {
+    display: none;
+  }
+
+  .play-intro h1 {
+    font-size: 1.4rem;
+  }
+
+  .play-intro .role {
+    margin-bottom: 0.4rem;
+  }
+
+  .play-mm {
+    width: 120px;
+  }
+
+  .play-panel {
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    max-height: 100dvh;
+    border-radius: 0 0 16px 16px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
 
   .play-intro,
+  .play-mm,
+  .play-toast,
   .play-btn,
   .play-hud button,
   .play-hud a {
