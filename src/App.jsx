@@ -1,82 +1,108 @@
-import React, { useState, useEffect } from 'react';
-import Navbar from './components/Navbar';
-import HeroSection from './components/HeroSection';
-import AboutSection from './components/AboutSection';
-import SkillsSection from './components/SkillsSection';
-import ProjectsSection from './components/ProjectsSection';
-import PhilosophySection from './components/PhilosophySection';
-import EducationSection from './components/EducationSection';
-import SoftSkillsSection from './components/SoftSkillsSection';
-import ContactSection from './components/ContactSection';
-import Footer from './components/Footer';
+import { Suspense, lazy, useEffect, useState } from 'react';
+import Header from './components/Header';
+import Hero from './components/Hero';
+import About from './components/About';
+import CaseStudy from './components/CaseStudy';
+import Technologies from './components/Technologies';
+import Approach from './components/Approach';
+import Contact from './components/Contact';
+import { CASE_STUDIES } from './data/projectsData';
 
-export default function App() {
-  const [activeSection, setActiveSection] = useState('home');
+const PlayTown = lazy(() => import('./components/PlayTown'));
 
-  const [darkMode, setDarkMode] = useState(() => {
-    const saved = localStorage.getItem('theme');
-    if (saved) return saved === 'dark';
-    return window.matchMedia('(prefers-color-scheme: dark)').matches;
+function getSystemDark() {
+  if (typeof window === 'undefined') return false;
+  return window.matchMedia('(prefers-color-scheme: dark)').matches;
+}
+
+function isPlayRoute() {
+  if (typeof window === 'undefined') return false;
+  return window.location.pathname === '/play';
+}
+
+export function App() {
+  const [routePlay, setRoutePlay] = useState(isPlayRoute);
+  const [themeOverride, setThemeOverride] = useState(() => {
+    if (typeof document === 'undefined') return null;
+    return document.documentElement.getAttribute('data-theme');
   });
+  const [systemDark, setSystemDark] = useState(getSystemDark);
 
   useEffect(() => {
-    if (darkMode) {
-      document.documentElement.classList.add('dark');
-      localStorage.setItem('theme', 'dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-      localStorage.setItem('theme', 'light');
-    }
-  }, [darkMode]);
-
-  const toggleDarkMode = () => setDarkMode(!darkMode);
-
-  useEffect(() => {
-    const sections = ['home', 'about', 'skills', 'projects', 'contact'];
-    
-    const handleScroll = () => {
-      const scrollPosition = window.scrollY + 200;
-
-      for (let i = sections.length - 1; i >= 0; i--) {
-        const section = document.getElementById(sections[i]);
-        if (section) {
-          const top = section.offsetTop;
-          if (scrollPosition >= top) {
-            setActiveSection(sections[i]);
-            break;
-          }
-        }
-      }
-    };
-
-    window.addEventListener('scroll', handleScroll);
-    handleScroll();
-    return () => window.removeEventListener('scroll', handleScroll);
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const onChange = (e) => setSystemDark(e.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
   }, []);
 
+  useEffect(() => {
+    const onPopState = () => setRoutePlay(isPlayRoute());
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  const isDark = themeOverride ? themeOverride === 'dark' : systemDark;
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (themeOverride) {
+      root.setAttribute('data-theme', themeOverride);
+    } else {
+      root.removeAttribute('data-theme');
+    }
+
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) {
+      meta.setAttribute('content', isDark ? '#0D1017' : '#FAFAF8');
+    }
+  }, [themeOverride, isDark]);
+
+  const handleToggleTheme = () => {
+    setThemeOverride(isDark ? 'light' : 'dark');
+  };
+
+  const navigate = (toPlay) => {
+    const nextPath = toPlay ? '/play' : '/';
+    if (window.location.pathname !== nextPath) {
+      window.history.pushState(null, '', nextPath);
+    }
+    setRoutePlay(toPlay);
+    window.scrollTo(0, 0);
+  };
+
+  if (routePlay) {
+    return (
+      <Suspense
+        fallback={
+          <div className="s-wrap" style={{ paddingBlock: '4rem' }}>
+            Loading interactive map…
+          </div>
+        }
+      >
+        <PlayTown onExit={() => navigate(false)} />
+      </Suspense>
+    );
+  }
+
   return (
-    <div className="min-h-screen bg-[#FBF9F5] dark:bg-[#0F0E0D] text-[#1C1917] dark:text-[#FBF9F5] selection:bg-[#E05326] selection:text-white font-sans antialiased transition-colors duration-300">
-      {/* Sticky Top Navigation with Theme Toggle */}
-      <Navbar
-        activeSection={activeSection}
-        darkMode={darkMode}
-        toggleDarkMode={toggleDarkMode}
+    <div id="site">
+      <Header
+        isDark={isDark}
+        onToggleTheme={handleToggleTheme}
+        onPlay={() => navigate(true)}
       />
-
-      {/* Main Content Sections */}
-      <main>
-        <HeroSection />
-        <AboutSection />
-        <SkillsSection />
-        <ProjectsSection />
-        <PhilosophySection />
-        <EducationSection />
-        <SoftSkillsSection />
-        <ContactSection />
+      <main id="top">
+        <Hero />
+        <About />
+        {CASE_STUDIES.map((study) => (
+          <CaseStudy key={study.id} study={study} />
+        ))}
+        <Technologies />
+        <Approach />
+        <Contact />
       </main>
-
-      {/* Footer */}
-      <Footer />
     </div>
   );
 }
+
+export default App;
