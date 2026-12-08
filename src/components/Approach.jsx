@@ -31,7 +31,7 @@ export default function Approach() {
     <section className="s-sec alt" id="approach">
       <div className="s-wrap">
         <h2 className="s-h2">How I approach development</h2>
-        <p className="s-lead">Core engineering principles guiding every line of code I write.</p>
+
 
         <div className="s-three">
           {PRINCIPLES.map((item) => (
