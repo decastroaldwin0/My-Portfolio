@@ -1077,12 +1077,9 @@ export default function PlayTown({ onExit }) {
             </p>
             <h3>Practical experience over theory</h3>
             <p>
-              While I don’t have formal corporate experience yet, I have hands-on experience
-              building functional, end-to-end web applications. I take ownership of the entire
-              workflow, from designing relational database schemas and API controllers to crafting
-              clean, accessible frontends. My goal is to move from my academic foundation into an
-              On-the-Job Training (OJT) position where I can contribute to real software products
-              and learn alongside experienced engineering teams.
+              While I don't have formal corporate experience yet, I've built end-to-end web applications through my academic projects.
+              In team projects like my capstone, I focus on the React frontend and collaborate with a backend partner through Git. In my solo projects, I handle the full workflow, from database schema and API design to the UI. My goal is to move from my academic foundation into an
+              On-the-Job Training (OJT) position where I can contribute to real software products and learn alongside experienced engineering teams.
             </p>
             <ul className="play-list cols">
               <li>Laravel MVC</li>
@@ -1131,8 +1128,8 @@ export default function PlayTown({ onExit }) {
               applications.
             </p>
             <p>
-              <b>Currently focused on:</b> web development, backend development, database systems,
-              software engineering, and AI-assisted applications.
+              <b>Currently focused on:</b> frontend development, React, JavaScript, responsive web applications,
+              API integration, interactive user interfaces, and software engineering.
             </p>
           </div>
         </article>
@@ -1358,7 +1355,7 @@ export default function PlayTown({ onExit }) {
                 </svg>
               </button>
             </div>
-            <p className="play-lede">Core engineering principles guiding every line of code I write.</p>
+
             <h3>Build to learn</h3>
             <p className="play-quote">“I learn best by turning concepts into working applications.”</p>
             <p>
@@ -1438,7 +1435,7 @@ export default function PlayTown({ onExit }) {
             <p className="play-stack">
               GitHub: <a href="https://github.com/decastroaldwin0">github.com/decastroaldwin0</a>
               <br />
-              Location: Sorsogon, Bicol Region, Philippines
+              Location: Poctol,Bulusan Sorsogon, Bicol Region, Philippines
             </p>
             <div className="play-btns">
               <a className="play-btn main" href="mailto:decastroaldwin0@gmail.com">
